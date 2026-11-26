@@ -74,12 +74,16 @@ flowchart LR
 
 ### Como fica a instalação no salão
 
+![Corte do balcão do buffet: a cuba apoia a borda em células de carga fora da água, com a sonda de temperatura e o ESP32 com HX711](docs/img/instalacao-cuba.png)
+
 A célula de carga fica sob a borda da cuba, fora da água. A sonda de temperatura fica no banho-maria. O ESP32 com o HX711 fica embaixo do balcão, lê a balança 10 vezes por segundo e manda tudo pelo Wi-Fi. A cuba sai e volta cheia; a célula fica no balcão.
 
 **O ponto em aberto: o empuxo da água.** No banho-maria com água, a cuba fica parcialmente mergulhada, e a água empurra a cuba para cima. Se o nível da água ficar constante, esse efeito é sempre o mesmo e sai na calibração: funciona normalmente. Se o nível variar, cada 1 mm de água a mais tira cerca de 150 g da leitura de uma cuba GN 1/1, e o sistema pode confundir isso com uma porção servida.
 
 - **Nossas ideias para resolver:** uma boia de nível, como a de caixa d'água, para manter a água sempre na mesma altura; e um sensor de nível que avisa quando a água baixa, para completar e recalibrar. Se o banho-maria for a vapor, a cuba não encosta na água e o problema não existe. Os detalhes estão em [docs/banho-maria-nivel-da-agua.md](docs/banho-maria-nivel-da-agua.md).
 - **Por que não testamos:** não tínhamos os materiais (banho-maria, cuba, boia, sensor de nível e células de carga de verdade), o tempo do hackathon foi curto, e o Wokwi não simula água nem empuxo.
+
+![Fila da churrasqueira vista de lado: um sensor no teto conta quem entra e outro conta quem foi atendido](docs/img/instalacao-fila.png)
 
 Na fila da churrasqueira, um sensor no teto conta quem entra e outro conta quem sai depois de ser servido. Com esse ritmo, o painel calcula a espera. No piloto, as câmeras que o restaurante já tem podem fazer a mesma contagem, sem reconhecer ninguém.
 
