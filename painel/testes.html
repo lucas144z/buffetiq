@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testes do BuffetIQ</title>
+<meta name="description" content="Testes de resposta conhecida: o painel precisa achar os problemas escondidos em vários dias simulados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .barra-prog { height: 8px; border-radius: 999px; background: var(--grade); overflow: hidden; margin: 10px 0; }
+  .barra-prog i { display: block; height: 100%; width: 0; background: var(--s1); transition: width .2s; }
+  .resumo-testes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+  .resumo-testes div { background: var(--superficie-2); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .resumo-testes b { display: block; font-size: 20px; }
+  td.falhas { color: var(--texto-critico); font-size: 12px; }
+</style>
+</head>
+<body>
+<header class="topo" style="padding-bottom:14px">
+  <div class="topo-linha">
+    <div class="marca"><div class="logo">Buffet<span>IQ</span></div><div class="subtitulo">Testes de resposta conhecida: escondemos problemas no dia simulado e conferimos se o painel acha</div></div>
+    <a class="botao" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center">← Voltar ao painel</a>
+  </div>
+</header>
+<main>
+  <div class="cartao explica" style="margin-bottom:14px">
+    <h2>Como funciona</h2>
+    <p>Para cada dia, o simulador gera o almoço inteiro: cerca de 600 comandas, o sinal bruto de 18 células de carga e as contagens das câmeras, com ruído e erros. O painel calcula os indicadores só com esses sinais. Depois comparamos com o gabarito, ou seja, o que aconteceu de verdade no dia simulado.</p>
+    <p>São 42 dias: o dia padrão (nº 507) e mais 20 sorteados, cada um em dois cenários. No cenário "com problemas", o painel precisa achar os 3 problemas escondidos. No "dia normal", ele não pode inventar nenhum. Os mesmos testes rodam no terminal com <code>node ferramentas/rodar-testes.js</code>.</p>
+    <button class="botao primario" id="rodar">▶ Rodar os 42 dias</button>
+    <div class="barra-prog"><i id="prog"></i></div>
+    <div id="status" class="nota"></div>
+  </div>
+  <div class="cartao" style="margin-bottom:14px"><h2>Resumo</h2><div id="resumo" class="resumo-testes"><div class="vazio">Clique em "Rodar os 42 dias".</div></div></div>
+  <div class="cartao"><h2>Dia a dia</h2><div class="tabela-rolagem"><table class="t" id="tabela"><thead><tr>
+    <th>Dia</th><th>Cenário</th><th class="n">Critérios</th><th class="n">Pico estimado</th><th class="n">Pico real</th><th class="n">Erro em gramas</th><th class="n">Desistências (est./real)</th><th class="n">Erro da carne</th><th>Problemas achados</th><th>Falhas</th>
+  </tr></thead><tbody></tbody></table></div></div>
+</main>
+<script src="js/aleatorio.js"></script>
+<script src="js/cardapio.js"></script>
+<script src="js/detector.js"></script>
+<script src="js/simulador.js"></script>
+<script src="js/indicadores.js"></script>
+<script src="js/validacao.js"></script>
+<script>
+(function () {
+  const BV = globalThis.BV, f = BV.Cardapio.fmtNum;
+  const dias = [[507, 'problemas'], [507, 'normal']];
+  for (let k = 1; k <= 20; k++) for (const c of ['problemas', 'normal']) dias.push([1000 + k * 37, c]);
+  const pct = (x) => (x >= 0 ? '+' : '') + f(x * 100, 1) + '%';
+  function rodar() {
+    const corpo = document.querySelector('#tabela tbody');
+    corpo.innerHTML = '';
+    const res = [];
+    let k = 0;
+    document.getElementById('rodar').disabled = true;
+    function proximo() {
+      if (k >= dias.length) return terminar(res);
+      const [semente, cenario] = dias[k++];
+      const sim = BV.Simulador.simularDia({ semente, cenario, dia: 'quinta' });
+      const ind = BV.Indicadores.calcular(sim);
+      const v = BV.Validacao.comparar(sim, ind);
+      const crit = BV.Validacao.avaliar(v);
+      const ok = crit.filter((c) => c.passou).length;
+      res.push({ semente, cenario, v, ok, total: crit.length });
+      const p = v.problemas;
+      const achados = cenario === 'problemas'
+        ? [p.churrasqueira.achado ? 'churrasqueira' : null, p.praca.achado, p.encalhado.achado].filter(Boolean).join(', ') || '—'
+        : ([p.churrasqueira.achado ? 'churrasqueira' : null, p.praca.achado, p.encalhado.achado].filter(Boolean).join(', ') || 'nenhum (certo)');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${semente}</td><td>${cenario === 'problemas' ? 'com problemas' : 'normal'}</td><td class="n"><b class="${ok === crit.length ? 'ok-sim' : 'ok-nao'}">${ok}/${crit.length}</b></td>` +
+        `<td class="n">${f(v.churras.picoEst, 1)} min</td><td class="n">${f(v.churras.picoReal, 1)} min</td><td class="n">${pct(v.detector.erroGramas)}</td>` +
+        `<td class="n">${v.desistencias.est} / ${v.desistencias.real}</td><td class="n">${pct(v.mix.erroCarne)}</td><td>${achados}</td>` +
+        `<td class="falhas">${crit.filter((c) => !c.passou).map((c) => c.nome + ' (' + c.detalhe + ')').join('; ')}</td>`;
+      corpo.appendChild(tr);
+      document.getElementById('prog').style.width = (100 * k / dias.length) + '%';
+      document.getElementById('status').textContent = `Dia ${k} de ${dias.length}…`;
+      setTimeout(proximo, 0);
+    }
+    proximo();
+  }
+  function terminar(res) {
+    document.getElementById('rodar').disabled = false;
+    const ord = (a) => a.slice().sort((x, y) => x - y), q = (a, p) => a[Math.min(a.length - 1, Math.floor(p * a.length))];
+    const todos = res.filter((r) => r.ok === r.total).length;
+    const relPico = ord(res.filter((r) => r.v.churras.picoReal > 1).map((r) => Math.abs(r.v.churras.picoEst / r.v.churras.picoReal - 1)));
+    const erroG = ord(res.map((r) => Math.abs(r.v.detector.erroGramas)));
+    const erroD = ord(res.map((r) => Math.abs(r.v.desistencias.est - r.v.desistencias.real)));
+    const erroC = ord(res.map((r) => Math.abs(r.v.mix.erroCarne)));
+    const comProb = res.filter((r) => r.cenario === 'problemas');
+    const praca = comProb.filter((r) => r.v.problemas.praca.achado === r.v.problemas.praca.escondido).length;
+    const enc = comProb.filter((r) => r.v.problemas.encalhado.achado === r.v.problemas.encalhado.escondido).length;
+    const p1 = comProb.filter((r) => r.v.churras.realPassouDaMeta);
+    const normais = res.filter((r) => r.cenario === 'normal');
+    const falsos = normais.filter((r) => r.v.problemas.praca.achado || r.v.problemas.encalhado.achado || r.v.problemas.churrasqueira.achado).length;
+    const bloco = (titulo, valor, detalhe) => `<div>${titulo}<b>${valor}</b>${detalhe}</div>`;
+    document.getElementById('resumo').innerHTML = [
+      bloco('Dias aprovados em tudo', `${todos} de ${res.length}`, ''),
+      bloco('Praça lenta achada', `${praca} de ${comProb.length}`, ' dias com o problema'),
+      bloco('Prato encalhado achado', `${enc} de ${comProb.length}`, ' dias com o problema'),
+      bloco('Falta de churrasqueiro achada', `${p1.filter((r) => r.v.problemas.churrasqueira.achado).length} de ${p1.length}`, ' dias em que a fila passou da meta'),
+      bloco('Problema inventado em dia normal', `${falsos} de ${normais.length}`, ''),
+      bloco('Gramas servidos', `erro de ${f(q(erroG, 0.5) * 100, 1)}%`, ` (mediana; pior dia ${f(erroG[erroG.length - 1] * 100, 1)}%)`),
+      bloco('Pico da churrasqueira', `erro de ${f(q(relPico, 0.5) * 100)}%`, ` (mediana; 90% dos dias abaixo de ${f(q(relPico, 0.9) * 100)}%)`),
+      bloco('Desistências', `erro de ${q(erroD, 0.5)} pessoa(s)`, ` (mediana; pior dia ${erroD[erroD.length - 1]})`),
+      bloco('Carne (balanço de massa)', `erro de ${f(q(erroC, 0.5) * 100, 1)}%`, ` (mediana; pior dia ${f(erroC[erroC.length - 1] * 100, 1)}%)`),
+    ].join('');
+    document.getElementById('status').textContent = 'Pronto.';
+  }
+  document.getElementById('rodar').addEventListener('click', rodar);
+  if (new URLSearchParams(location.search).get('rodar') === '1') rodar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BuffetIQ · Bovinu's Augusta</title>
+<meta name="description" content="BuffetIQ: o painel do almoço do Bovinu's Grill & Beer Augusta. Cubas, filas, garçons e custo do prato, num protótipo com dia simulado.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D9674E'/%3E%3Cpath d='M8 23h16M10.5 23v-5m5.5 5V10m5.5 13v-8' stroke='%230D0D0D' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-linha">
+    <div class="marca">
+      <div class="logo">Buffet<span>IQ</span></div>
+      <div class="unidade">Bovinu's Grill &amp; Beer · Augusta</div>
+    </div>
+    <div class="relogio-bloco">
+      <div class="relogio" id="relogio">13:00</div>
+      <div class="dia-desc" id="dia-desc">Quinta-feira · Dia italiano</div>
+    </div>
+    <div class="controles">
+      <button id="btn-inicio" class="botao icone" title="Voltar para 11h30" aria-label="Voltar para 11h30">⏮</button>
+      <button id="btn-play" class="botao primario">▶ Reproduzir o dia</button>
+      <button id="btn-fim" class="botao icone" title="Ir para o fim do dia" aria-label="Ir para o fim do dia">⏭</button>
+      <select id="sel-vel" title="Velocidade da reprodução" aria-label="Velocidade da reprodução">
+        <option value="30">30×</option>
+        <option value="60">60×</option>
+        <option value="120" selected>120× · o dia em 2 min</option>
+        <option value="300">300×</option>
+      </select>
+      <button id="btn-tema" class="botao icone" title="Tema claro ou escuro" aria-label="Trocar entre tema claro e escuro">◐</button>
+    </div>
+  </div>
+  <div class="topo-linha linha-tempo">
+    <div class="trilho">
+      <div id="marcas" class="marcas"></div>
+      <input type="range" id="tempo" min="0" max="1" step="60" aria-label="Hora do dia">
+      <div class="escala" id="escala"></div>
+    </div>
+    <div class="legenda-tempo">
+      <span class="lt critico"><i></i>alerta crítico</span>
+      <span class="lt atencao"><i></i>atenção</span>
+      <span class="selo" id="selo-dados">Dia simulado nº 507</span>
+    </div>
+  </div>
+  <nav class="abas" role="tablist" aria-label="Seções do painel">
+    <button role="tab" data-aba="agora" class="ativa">Agora</button>
+    <button role="tab" data-aba="resumo">Resumo do dia</button>
+    <span class="abas-sep" aria-hidden="true"></span>
+    <button role="tab" data-aba="aovivo">Ao vivo · ESP32</button>
+    <button role="tab" data-aba="testes">Como testamos</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ AGORA (gerente) ============ -->
+  <section id="aba-agora" class="aba ativa" role="tabpanel" aria-label="Agora">
+    <div class="acoes" id="acoes"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="cartao bloco">
+      <div class="cartao-topo"><h2>Buffet agora</h2><span class="fonte">as cubas que pedem atenção aparecem primeiro</span></div>
+      <div id="cubas-agora" class="cubas-agora"></div>
+    </div>
+    <div class="grade grade-2">
+      <div class="cartao">
+        <div class="cartao-topo"><h2>Espera na churrasqueira</h2><span class="fonte">hoje · meta de 2,5 min</span></div>
+        <div id="g-churras" class="grafico"></div>
+      </div>
+      <div class="cartao">
+        <div class="cartao-topo"><h2>Garçom: da balança ao 1º pedido</h2><span class="fonte">por praça · meta de 4 min</span></div>
+        <div id="g-pracas" class="grafico"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESUMO DO DIA (gerente) ============ -->
+  <section id="aba-resumo" class="aba" role="tabpanel" aria-label="Resumo do dia">
+    <div class="titulo-secao">
+      <h2 id="resumo-titulo">Resumo do dia</h2>
+      <p>O que o painel encontrou e o que fazer da próxima vez.</p>
+    </div>
+    <div id="achados" class="achados"></div>
+
+    <h2 class="subtitulo-secao">Prato e custo</h2>
+    <div class="kpis" id="kpis-mix"></div>
+    <div class="grade grade-2">
+      <div class="cartao">
+        <div class="cartao-topo"><h2>Peso no prato x custo da comida</h2><span class="fonte">acumulado do dia</span></div>
+        <div id="g-mix" class="grafico"></div>
+        <p class="nota">A carne não fica em cuba, então ela sai de uma conta: peso dos pratos na balança − o que saiu das cubas.</p>
+      </div>
+      <div class="cartao">
+        <div class="cartao-topo"><h2>Atendimento por praça</h2><span class="fonte">da balança ao 1º pedido</span></div>
+        <div id="tabela-pracas" class="tabela-rolagem"></div>
+      </div>
+    </div>
+
+    <div class="cartao bloco">
+      <div class="cartao-topo"><h2>Cubas no dia</h2><span class="fonte">balança de cada cuba</span></div>
+      <div id="tabela-cubas" class="tabela-rolagem"></div>
+      <details class="ajuste" id="det-custos"><summary>Ajustar o custo por kg de cada item</summary><div id="custos"></div></details>
+    </div>
+
+    <details class="cartao historico">
+      <summary><span class="h2">Todos os alertas do dia</span><span class="fonte" id="n-alertas"></span></summary>
+      <div id="alertas" class="alertas"></div>
+    </details>
+  </section>
+
+  <!-- ============ AO VIVO (demonstração) ============ -->
+  <section id="aba-aovivo" class="aba" role="tabpanel" aria-label="Ao vivo com o ESP32"></section>
+
+  <!-- ============ COMO TESTAMOS (demonstração) ============ -->
+  <section id="aba-testes" class="aba" role="tabpanel" aria-label="Como testamos">
+    <div class="cartao explica bloco">
+      <h2>Como sabemos que o painel acerta</h2>
+      <p>Os números do painel vêm de um <b>almoço simulado</b>: 600 clientes, 18 cubas, filas e garçons. O simulador guarda à parte o que aconteceu de verdade (o gabarito) e entrega ao painel só o que os sensores mandariam, com ruído e erros. Aqui comparamos os dois.</p>
+      <div class="simulacao">
+        <label class="campo">Cenário
+          <select id="sel-cenario">
+            <option value="problemas">Com 3 problemas escondidos</option>
+            <option value="normal">Dia normal</option>
+          </select>
+        </label>
+        <label class="campo">Dia da semana
+          <select id="sel-dia">
+            <option value="segunda">Segunda</option>
+            <option value="terca">Terça</option>
+            <option value="quarta">Quarta</option>
+            <option value="quinta" selected>Quinta</option>
+            <option value="sexta">Sexta</option>
+          </select>
+        </label>
+        <label class="campo">Semente <input id="inp-semente" type="number" min="1" max="99999" value="507"></label>
+        <button id="btn-sortear" class="botao" title="Gera outro dia com o mesmo cenário">Sortear outro dia</button>
+        <a class="botao" href="testes.html">Rodar os testes em 42 dias</a>
+      </div>
+    </div>
+    <div class="grade grade-2">
+      <div class="cartao"><div class="cartao-topo"><h2>Critérios deste dia</h2><span class="fonte" id="val-resumo"></span></div><div id="val-criterios"></div></div>
+      <div class="cartao"><div class="cartao-topo"><h2>Os 3 problemas escondidos</h2></div><div id="val-problemas"></div>
+        <div class="cartao-topo menor"><h3>Espera na churrasqueira: estimada x real</h3></div>
+        <div id="g-val-churras" class="grafico"></div>
+      </div>
+    </div>
+    <div class="cartao bloco">
+      <div class="cartao-topo"><h2 id="cuba-titulo">O que a balança da cuba leu</h2>
+        <label class="campo">Cuba <select id="sel-cuba"></select></label>
+      </div>
+      <div id="g-sinal" class="grafico"></div>
+      <div id="cuba-stats" class="mini-kpis"></div>
+      <p class="nota">O detector só compara o peso quando ele fica parado por 2,5 s. Queda de 12 a 800 g é uma porção; subida grande é reposição; peso perto de zero é cuba retirada. É o mesmo algoritmo que roda no ESP32 (wokwi/sketch.ino).</p>
+    </div>
+    <div class="cartao bloco">
+      <div class="cartao-topo"><h2>Detector das cubas: real x detectado</h2><span class="fonte">dia inteiro</span></div>
+      <div id="val-cubas" class="tabela-rolagem"></div>
+      <p class="nota">Quando dois clientes se servem em seguida, sem o peso parar entre um e outro, o detector conta uma porção só. O número de porções fica menor que o real, mas o total em gramas continua certo.</p>
+    </div>
+    <details class="cartao historico" id="det-dados">
+      <summary><span class="h2">Tabelas para o banco (CSV)</span><span class="fonte">o esquema está em banco/schema.sql</span></summary>
+      <div id="dados-tabelas"></div>
+    </details>
+  </section>
+</main>
+
+<footer class="rodape">
+  <b>BuffetIQ</b> · protótipo de estudantes para o Hackathon Tech FMU 2026.2. Os números vêm de um dia <b>simulado</b>; nenhum dado real do restaurante foi usado, e os custos por kg são exemplos.
+</footer>
+
+<script src="js/aleatorio.js"></script>
+<script src="js/cardapio.js"></script>
+<script src="js/detector.js"></script>
+<script src="js/simulador.js"></script>
+<script src="js/indicadores.js"></script>
+<script src="js/validacao.js"></script>
+<script src="js/graficos.js"></script>
+<script src="vendor/mqtt.min.js"></script>
+<script src="js/aovivo.js"></script>
+<script src="js/painel.js"></script>
+</body>
+</html>

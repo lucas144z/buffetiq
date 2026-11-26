@@ -1,0 +1,5 @@
+# Bibliotecas do sketch.ino (no Wokwi: aba Library Manager → botão +)
+HX711 Arduino Library
+PubSubClient
+OneWire
+DallasTemperature
