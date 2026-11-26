@@ -1,3 +1,5 @@
+![BuffetIQ, equipe Largatixa Tropical, com as três falas do Bovinu's na live de abertura](docs/img/capa-buffetiq.png)
+
 # BuffetIQ: o almoço do Bovinu's em números que o gerente usa na hora
 
 **A ideia em duas frases:** sensores de peso embaixo das cubas reconhecem sozinhos cada porção servida, cada reposição e cada troca de cuba. O BuffetIQ junta isso com as filas e com os dados que o Softcom já guarda, e mostra ao gerente o que fazer **agora**: repor uma cuba, mandar alguém para a churrasqueira, olhar uma praça lenta.
@@ -19,7 +21,15 @@ Protótipo do **Hackathon Tech FMU 2026.2**, para o desafio do Bovinu's Grill & 
 
 ## Por que isso importa
 
-Na apresentação de abertura (24/11/2026), o Bovinu's contou:
+> “A gente mediu há pouco tempo e chegou a dar **quatro minutos**, que para a gente é ruim. Um tempo bom seria mais ou menos dois minutos e meio.”
+>
+> “Se o arroz for **reposto cinco vezes**, já é um dado bastante relevante.”
+>
+> “O cliente serviu **600 gramas**. Só que eu não sei se é 600 gramas de arroz e feijão […] ou 600 gramas de picanha.”
+>
+> *Equipe do Bovinu's Augusta, na live de abertura (24/11/2026)*
+
+Na apresentação de abertura, o Bovinu's contou:
 
 - São **cerca de 600 clientes** por dia útil, com pico das **12h10 às 13h20**. A maioria são executivos com 30 a 40 minutos para almoçar.
 - **O prato é uma caixa-preta.** O sistema sabe que o cliente pesou 600 g, mas não sabe se foram 600 g de salada ou de picanha. A carne é o que mais pesa no custo.
@@ -117,6 +127,20 @@ O protótipo roda sem nenhuma peça comprada. O ESP32 roda no **Wokwi**, um simu
 3. **Veja o resumo.** A aba **Resumo do dia** junta o que o painel encontrou, o mix do prato e o custo, as cubas e os garçons. Cada ponto na linha do tempo é um alerta: vermelho é crítico, amarelo é atenção. Clicar num ponto leva até aquele horário.
 4. **Tire a prova.** Na aba **Como testamos**, troque o cenário para **dia normal**. O painel não pode inventar nenhum problema. Também dá para trocar o dia da semana (o cardápio muda) e a semente (gera outro dia).
 5. **Veja o ESP32 ao vivo.** Abra o link do Wokwi e clique em ▶. Espere aparecer `MQTT ... ok` no Monitor Serial. No painel, abra a aba **Ao vivo · ESP32** e clique em *Conectar*. Depois, no Monitor Serial do Wokwi, digite `1+2300` (põe comida na cuba 1) e `1-150` (alguém se serviu): o cartão da cuba muda no painel. Os outros comandos estão em [wokwi/README.md](wokwi/README.md). Deixe o Wokwi visível, numa janela ao lado do painel: quando a aba do Wokwi fica escondida, o navegador pode desacelerar a simulação, e o ESP32 perde a conexão por alguns segundos.
+
+## Telas do painel
+
+<p align="center">
+  <img src="prints/1-agora.png" width="49%" alt="Aba Agora: até 4 ações para o gerente, números principais e cubas">
+  <img src="prints/5-ao-vivo.png" width="49%" alt="Aba Ao vivo: cartões das 3 cubas recebendo o ESP32 do Wokwi">
+</p>
+<p align="center">
+  <img src="prints/2-resumo-do-dia.png" width="32%" alt="Aba Resumo do dia">
+  <img src="prints/4-como-testamos.png" width="32%" alt="Aba Como testamos">
+  <img src="prints/3-celular.png" width="16%" alt="Painel no celular">
+</p>
+
+*Agora · Ao vivo (ESP32) · Resumo do dia · Como testamos · no celular*
 
 ## Como testamos sem ter as peças
 
