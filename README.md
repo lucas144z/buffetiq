@@ -2,6 +2,8 @@
 
 # BuffetIQ: o almoço do Bovinu's em números que o gerente usa na hora
 
+[![Licença: GPL v3](https://img.shields.io/badge/licen%C3%A7a-GPL%20v3-blue.svg)](LICENSE)
+
 **A ideia em duas frases:** sensores de peso embaixo das cubas reconhecem sozinhos cada porção servida, cada reposição e cada troca de cuba. O BuffetIQ junta isso com as filas e com os dados que o Softcom já guarda, e mostra ao gerente o que fazer **agora**: repor uma cuba, mandar alguém para a churrasqueira, olhar uma praça lenta.
 
 Protótipo do **Hackathon Tech FMU 2026.2**, para o desafio do Bovinu's Grill & Beer da Rua Augusta.
@@ -288,3 +290,11 @@ prints/            capturas de tela do painel
 | Lucas Felipe do Carmo | 2026106782 |
 | Thiago Araújo Linhares Fidelis | 2025200106 |
 | Renato Guedes da Fonseca | 2026105211 |
+
+## Licença
+
+Copyright (C) 2026 Lucas Felipe do Carmo, Thiago Araújo Linhares Fidelis e Renato Guedes da Fonseca (equipe Largatixa Tropical).
+
+O BuffetIQ é software livre, sob a [GNU General Public License v3.0](LICENSE). Em resumo: qualquer pessoa pode usar, estudar, modificar e até vender o projeto, desde que mantenha o crédito da equipe. Quem distribuir uma versão modificada precisa liberar o código dela com a mesma licença. O que vale é o texto completo, no arquivo [LICENSE](LICENSE).
+
+O arquivo `painel/vendor/mqtt.min.js` é da biblioteca [MQTT.js](https://github.com/mqttjs/MQTT.js) e segue a licença MIT dela.
