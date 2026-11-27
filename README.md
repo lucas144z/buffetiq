@@ -89,6 +89,8 @@ A célula de carga fica sob a borda da cuba, fora da água. A sonda de temperatu
 
 Na fila da churrasqueira, um sensor no teto conta quem entra e outro conta quem sai depois de ser servido. Com esse ritmo, o painel calcula a espera. No piloto, as câmeras que o restaurante já tem podem fazer a mesma contagem, sem reconhecer ninguém.
 
+**Os dois também podem trabalhar juntos.** O sensor de distância marca cada passagem na hora, mas, quando duas pessoas passam ao mesmo tempo, ele conta uma só. A câmera vê quantas pessoas cruzaram a linha e corrige essa contagem. Já se a câmera perder alguém, por um reflexo ou por uma pessoa na frente da outra, o sensor continua contando. No protótipo, os dois aparecem separados (sensores de distância no Wokwi e câmeras simuladas no painel) e ainda não são cruzados.
+
 ### O mix do prato sem câmera na balança
 
 Tudo o que está no prato veio das cubas ou da churrasqueira. Então:
@@ -102,7 +104,7 @@ No dia simulado, a carne é **30% do peso e 63% do custo da comida**.
 ```mermaid
 flowchart LR
     cubas[Cubas: ESP32 + célula de carga] --> mqtt((MQTT))
-    filas[Filas: câmeras ou sensores] --> mqtt
+    filas["Filas: câmeras e/ou sensores"] --> mqtt
     leitor[Leitor de comanda na recepção] --> mqtt
     mqtt --> banco[(Banco de dados)]
     softcom[Softcom: balança, pedidos, pagamento] -- só leitura --> banco
@@ -226,7 +228,7 @@ Ainda não: são de um dia simulado, calibrado com o que o restaurante contou na
 |---|---|
 | Mini PC servidor (MQTT, banco, painel e YOLO) | R$ 2.500 a 4.000 |
 | Piloto com 6 a 8 cubas (célula inox IP67 + HX711 + ESP32) | R$ 1.500 a 3.000 |
-| 3 pontos de fila com ESP32 + ToF (se não usar as câmeras) | R$ 450 a 750 |
+| 3 pontos de fila com ESP32 + ToF (no lugar das câmeras ou junto com elas) | R$ 450 a 750 |
 | Leitor de código de barras na recepção | R$ 150 a 300 |
 | Balança com saída de dados + tablet (reposição manual, opcional) | R$ 1.400 a 2.300 |
 | Software (Mosquitto, PostgreSQL, Grafana, YOLO) | R$ 0 (código aberto) |
